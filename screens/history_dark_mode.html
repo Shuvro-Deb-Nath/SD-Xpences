@@ -1,0 +1,680 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>History (Dark Mode) — SD-Xpences</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-glow': '#1A56FF',
+        'obsidian-base': '#070911',
+        'wallet-cash': '#10B981',
+        'wallet-bkash': '#E2136E',
+        'cat-food': '#FF7A33',
+        'cat-transport': '#00B4D8',
+        'cat-education': '#8B5CF6',
+        'cat-mobile': '#EC4899',
+        'cat-internet': '#3B82F6',
+        'cat-shopping': '#F59E0B',
+        'cat-health': '#10B981',
+        'cat-entertainment': '#A855F7',
+        'cat-lent': '#06B6D4',
+        'cat-others': '#64748B',
+        'light-income': '#006E49',
+        'light-expense': '#BE2B47',
+        'light-transfer': '#006687',
+        'light-warning': '#976813',
+        'light-primary': '#003FD1',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A56FF',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4659A6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#9AACFF',
+        'light-on-secondary-container': '#122975',
+        'light-tertiary': '#972900',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C13700',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F6FF',
+        'light-on-background': '#0D111C',
+        'light-surface': '#F4F6FF',
+        'light-surface-dim': '#D9D9E6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EDF0FF',
+        'light-surface-container': '#E4E8FA',
+        'light-surface-container-high': '#DCE1F5',
+        'light-surface-container-highest': '#D2D8EE',
+        'light-on-surface': '#0D111C',
+        'light-surface-variant': '#E0E1F6',
+        'light-on-surface-variant': '#3D4357',
+        'light-outline': '#6E748C',
+        'light-outline-variant': '#C3C5D9',
+        'light-inverse-surface': '#141824',
+        'light-inverse-on-surface': '#F0EFFD',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-income': '#00E59B',
+        'dark-expense': '#FF5C7A',
+        'dark-transfer': '#22D3EE',
+        'dark-warning': '#FFB020',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1A56FF',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B8C4FF',
+        'dark-on-secondary': '#122975',
+        'dark-secondary-container': '#30438F',
+        'dark-on-secondary-container': '#E6E8FF',
+        'dark-tertiary': '#FFB59F',
+        'dark-on-tertiary': '#5F1600',
+        'dark-tertiary-container': '#C13700',
+        'dark-on-tertiary-container': '#FFE4DC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#070911',
+        'dark-on-background': '#F0F3FF',
+        'dark-surface': '#070911',
+        'dark-surface-dim': '#070911',
+        'dark-surface-bright': '#202536',
+        'dark-surface-container-lowest': '#0C0F1A',
+        'dark-surface-container-low': '#111626',
+        'dark-surface-container': '#161C30',
+        'dark-surface-container-high': '#1E2640',
+        'dark-surface-container-highest': '#26304F',
+        'dark-on-surface': '#F0F3FF',
+        'dark-surface-variant': '#28304A',
+        'dark-on-surface-variant': '#B8C0D9',
+        'dark-outline': '#7D87A6',
+        'dark-outline-variant': '#2E3756',
+        'dark-inverse-surface': '#F0F3FF',
+        'dark-inverse-on-surface': '#0D111C',
+        'dark-inverse-primary': '#004AF0',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-press': '120ms',
+        'ripple-wave': '450ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'tap-press': '0ms',
+        'ripple-wave': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-press': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ripple-wave': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    .bg-obsidian-aurora {
+      background:
+        radial-gradient(120% 60% at 85% -5%, rgba(26, 86, 255, 0.34) 0%, rgba(26, 86, 255, 0) 60%),
+        radial-gradient(90% 50% at 10% 25%, rgba(0, 180, 216, 0.16) 0%, rgba(0, 180, 216, 0) 55%),
+        radial-gradient(80% 45% at 90% 75%, rgba(139, 92, 246, 0.12) 0%, rgba(139, 92, 246, 0) 60%),
+        #070911;
+    }
+
+    .glass-dark {
+      background: linear-gradient(160deg, rgba(22, 28, 48, 0.78) 0%, rgba(12, 15, 26, 0.88) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow:
+        0 12px 28px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .fab-cobalt-glow {
+      background: linear-gradient(135deg, #00B4D8 0%, #1A56FF 55%, #003FD1 100%);
+      box-shadow:
+        0 10px 24px -4px rgba(26, 86, 255, 0.65),
+        0 0 0 4px rgba(7, 9, 17, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .ripple-surface {
+      position: relative;
+      overflow: hidden;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, rgba(0, 180, 216, 0.2) 60%, transparent 75%);
+      transform: scale(0);
+      animation: waterRipple 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes waterRipple {
+      to {
+        transform: scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-enter-1 { animation: cardEnter 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .animate-enter-2 { animation: cardEnter 360ms 60ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .animate-enter-3 { animation: cardEnter 360ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-enter-1, .animate-enter-2, .animate-enter-3 { animation: none; }
+    }
+  </style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-192.png"><meta name="theme-color" content="#050a1f"></head>
+<body class="bg-obsidian-aurora text-dark-on-surface font-body antialiased selection:bg-cobalt-glow selection:text-dark-on-primary-container">
+
+  <div class="min-h-[884px] max-w-[390px] mx-auto flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header (Shell Parity with Home) -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md sticky top-0 z-20 backdrop-blur-xl bg-dark-surface/70 border-b border-dark-outline-variant/40">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-cobalt-glow/20 border border-cobalt-glow/40 flex items-center justify-center text-dark-transfer shadow-md">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">water_drop</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-dark-on-surface tracking-tight" data-design-text-token="title-md">SD-Xpences</span>
+          <span class="font-label text-label-sm text-dark-income flex items-center gap-gutter-xs" data-design-text-token="label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-income inline-block" aria-hidden="true"></span>
+            Synced · Dec 2026
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to Light Mode" class="ripple-surface w-11 h-11 inline-flex items-center justify-center rounded-full glass-dark border border-dark-outline-variant/60 text-dark-on-surface transition-transform duration-tap-press ease-tap-press hover:scale-105 active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">light_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- 1. Title + List/Calendar View Toggle -->
+      <section class="animate-enter-1 flex items-center justify-between gap-gutter-md" aria-label="History header and view switch">
+        <div class="flex flex-col">
+          <h1 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">History</h1>
+          <span class="font-label text-label-sm text-dark-on-surface-variant tabular-nums" data-design-text-token="label-sm">4 transactions · Dec 2026</span>
+        </div>
+
+        <div class="p-gutter-xs rounded-full glass-dark border border-dark-outline-variant/60 inline-flex items-center gap-gutter-xs" role="tablist" aria-label="View mode">
+          <button id="btn-list-view" type="button" role="tab" aria-selected="true" class="ripple-surface min-h-[36px] px-gutter-md rounded-full bg-dark-primary-container text-dark-on-primary-container inline-flex items-center gap-gutter-xs font-label text-label-sm transition-transform duration-tap-press active:scale-95">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">view_list</span>
+            <span data-design-text-token="label-sm">List</span>
+          </button>
+          <button id="btn-calendar-view" type="button" role="tab" aria-selected="false" class="ripple-surface min-h-[36px] px-gutter-md rounded-full text-dark-on-surface-variant hover:text-dark-on-surface inline-flex items-center gap-gutter-xs font-label text-label-sm transition-transform duration-tap-press active:scale-95">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-sm">Calendar</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Search Input & Sort Button -->
+      <section class="animate-enter-1 flex items-center gap-gutter-sm" aria-label="Search and sort">
+        <label class="flex-1 min-h-[48px] px-gutter-md rounded-xl glass-dark border border-dark-outline-variant/60 flex items-center gap-gutter-sm focus-within:border-cobalt-glow">
+          <span class="material-symbols-outlined text-dark-on-surface-variant text-title-md" aria-hidden="true">search</span>
+          <input id="history-search" type="search" placeholder="Search note, category, or ৳..." class="w-full bg-transparent border-0 p-0 text-body-md font-body text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0">
+        </label>
+
+        <button id="btn-sort" type="button" aria-label="Sort transactions: Newest first" class="ripple-surface min-h-[48px] px-gutter-md rounded-xl glass-dark border border-dark-outline-variant/60 text-dark-on-surface inline-flex items-center gap-gutter-xs transition-transform duration-tap-press active:scale-95 shrink-0">
+          <span class="material-symbols-outlined text-dark-transfer text-title-md" aria-hidden="true">swap_vert</span>
+          <span id="sort-label" class="font-label text-label-sm" data-design-text-token="label-sm">Newest</span>
+        </button>
+      </section>
+
+      <!-- 3. Filter Chips (Date, Category, Wallet) -->
+      <section class="animate-enter-2 flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs" aria-label="Transaction filters">
+        <!-- COMPONENT: chip-action -->
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-filter="all" type="button" class="filter-chip ripple-surface min-h-[36px] px-gutter-md py-gutter-xs rounded-full bg-dark-primary-container border border-cobalt-glow text-dark-on-primary-container font-label text-label-sm shrink-0 transition-transform duration-tap-press active:scale-95">
+          <span data-design-text-token="label-sm">All</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" data-filter="date" type="button" class="filter-chip ripple-surface min-h-[36px] px-gutter-md py-gutter-xs inline-flex items-center gap-gutter-xs rounded-full glass-dark border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm shrink-0 transition-transform duration-tap-press active:scale-95">
+          <span class="material-symbols-outlined text-dark-primary text-body-md" aria-hidden="true">date_range</span>
+          <span data-design-text-token="label-sm">Dec 2026</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" data-filter="cat:Food" type="button" class="filter-chip ripple-surface min-h-[36px] px-gutter-md py-gutter-xs inline-flex items-center gap-gutter-xs rounded-full glass-dark border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm shrink-0 transition-transform duration-tap-press active:scale-95">
+          <span class="material-symbols-outlined text-cat-food text-body-md" aria-hidden="true">restaurant</span>
+          <span data-design-text-token="label-sm">Food</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" data-filter="cat:Transport" type="button" class="filter-chip ripple-surface min-h-[36px] px-gutter-md py-gutter-xs inline-flex items-center gap-gutter-xs rounded-full glass-dark border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm shrink-0 transition-transform duration-tap-press active:scale-95">
+          <span class="material-symbols-outlined text-cat-transport text-body-md" aria-hidden="true">directions_bus</span>
+          <span data-design-text-token="label-sm">Transport</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" data-filter="cat:Internet" type="button" class="filter-chip ripple-surface min-h-[36px] px-gutter-md py-gutter-xs inline-flex items-center gap-gutter-xs rounded-full glass-dark border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm shrink-0 transition-transform duration-tap-press active:scale-95">
+          <span class="material-symbols-outlined text-cat-internet text-body-md" aria-hidden="true">wifi</span>
+          <span data-design-text-token="label-sm">Internet</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" data-filter="wallet:Cash" type="button" class="filter-chip ripple-surface min-h-[36px] px-gutter-md py-gutter-xs inline-flex items-center gap-gutter-xs rounded-full glass-dark border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm shrink-0 transition-transform duration-tap-press active:scale-95">
+          <span class="material-symbols-outlined text-wallet-cash text-body-md" aria-hidden="true">payments</span>
+          <span data-design-text-token="label-sm">Cash</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" data-filter="wallet:bKash" type="button" class="filter-chip ripple-surface min-h-[36px] px-gutter-md py-gutter-xs inline-flex items-center gap-gutter-xs rounded-full glass-dark border border-dark-outline-variant/60 text-dark-on-surface font-label text-label-sm shrink-0 transition-transform duration-tap-press active:scale-95">
+          <span class="material-symbols-outlined text-wallet-bkash text-body-md" aria-hidden="true">account_balance_wallet</span>
+          <span data-design-text-token="label-sm">bKash</span>
+        </button>
+      </section>
+
+      <!-- 4A. LIST VIEW -->
+      <div id="list-view-panel" class="animate-enter-3 flex flex-col gap-gutter-lg">
+
+        <!-- Period Summary Strip -->
+        <div class="grid grid-cols-2 gap-gutter-md items-stretch">
+          <div class="p-gutter-md rounded-lg glass-dark border border-dark-outline-variant/50 flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Inflow</span>
+            <span class="font-mono text-mono-md text-dark-income tabular-nums" data-design-text-token="mono-md">+৳8,000</span>
+          </div>
+          <div class="p-gutter-md rounded-lg glass-dark border border-dark-outline-variant/50 flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Outflow</span>
+            <span class="font-mono text-mono-md text-dark-expense tabular-nums" data-design-text-token="mono-md">-৳740</span>
+          </div>
+        </div>
+
+        <!-- Today Group -->
+        <section class="tx-group flex flex-col gap-gutter-sm" aria-label="Today">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Today · Dec 24</span>
+            <span class="font-mono text-mono-sm text-dark-expense tabular-nums" data-design-text-token="mono-sm">-৳240</span>
+          </div>
+
+          <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="rounded-xl glass-dark border border-dark-outline-variant/60 divide-y divide-dark-outline-variant/40 overflow-hidden">
+            <li class="tx-item ripple-surface px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-dark-surface-container-high/40 transition-colors cursor-pointer" data-cat="Food" data-wallet="Cash" data-search="lunch food cash 180">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-cat-food/20 text-cat-food inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined">restaurant</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Lunch</span>
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Food · Cash · 1:15 PM</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-dark-expense tabular-nums" data-design-text-token="mono-md">-৳180</span>
+            </li>
+
+            <li class="tx-item ripple-surface px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-dark-surface-container-high/40 transition-colors cursor-pointer" data-cat="Transport" data-wallet="Cash" data-search="transport rickshaw bus cash 60">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-cat-transport/20 text-cat-transport inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined">directions_bus</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Transport</span>
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Transport · Cash · 9:30 AM</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-dark-expense tabular-nums" data-design-text-token="mono-md">-৳60</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Yesterday Group -->
+        <section class="tx-group flex flex-col gap-gutter-sm" aria-label="Yesterday">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Yesterday · Dec 23</span>
+            <span class="font-mono text-mono-sm text-dark-expense tabular-nums" data-design-text-token="mono-sm">-৳500</span>
+          </div>
+
+          <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="rounded-xl glass-dark border border-dark-outline-variant/60 divide-y divide-dark-outline-variant/40 overflow-hidden">
+            <li class="tx-item ripple-surface px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-dark-surface-container-high/40 transition-colors cursor-pointer" data-cat="Internet" data-wallet="bKash" data-search="internet broadband bkash 500">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-cat-internet/20 text-cat-internet inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined">wifi</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Internet</span>
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Internet · bKash · 8:40 PM</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-dark-expense tabular-nums" data-design-text-token="mono-md">-৳500</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Dec 20 Group -->
+        <section class="tx-group flex flex-col gap-gutter-sm" aria-label="Dec 20, 2026">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Dec 20, 2026</span>
+            <span class="font-mono text-mono-sm text-dark-income tabular-nums" data-design-text-token="mono-sm">+৳8,000</span>
+          </div>
+
+          <ul data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="rounded-xl glass-dark border border-dark-outline-variant/60 divide-y divide-dark-outline-variant/40 overflow-hidden">
+            <li class="tx-item ripple-surface px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md hover:bg-dark-surface-container-high/40 transition-colors cursor-pointer" data-cat="Income" data-wallet="bKash" data-search="monthly income salary bkash 8000">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-dark-income/20 text-dark-income inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined">account_balance</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Monthly Income</span>
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Income · bKash · 10:00 AM</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-dark-income tabular-nums" data-design-text-token="mono-md">+৳8,000</span>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+
+      <!-- 4B. CALENDAR VIEW (Hidden by default, toggled via List/Calendar switch) -->
+      <div id="calendar-view-panel" hidden class="animate-enter-3 flex flex-col gap-gutter-lg">
+        <article class="p-gutter-lg rounded-xl glass-dark border border-dark-outline-variant/60 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <button type="button" aria-label="Previous month" class="w-10 h-10 rounded-full hover:bg-dark-surface-container-high inline-flex items-center justify-center text-dark-on-surface-variant">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            </button>
+            <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">December 2026</h2>
+            <button type="button" aria-label="Next month" class="w-10 h-10 rounded-full hover:bg-dark-surface-container-high inline-flex items-center justify-center text-dark-on-surface-variant">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+
+          <!-- Weekday Headers -->
+          <div class="grid grid-cols-7 text-center font-label text-label-sm text-dark-on-surface-variant">
+            <span data-design-text-token="label-sm">Su</span>
+            <span data-design-text-token="label-sm">Mo</span>
+            <span data-design-text-token="label-sm">Tu</span>
+            <span data-design-text-token="label-sm">We</span>
+            <span data-design-text-token="label-sm">Th</span>
+            <span data-design-text-token="label-sm">Fr</span>
+            <span data-design-text-token="label-sm">Sa</span>
+          </div>
+
+          <!-- Calendar Days Grid (Dec 2026 starts on Tuesday) -->
+          <div class="grid grid-cols-7 gap-y-gutter-xs text-center font-mono text-mono-sm tabular-nums">
+            <span></span><span></span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">1</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">2</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">3</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">4</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">5</span>
+
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">6</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">7</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">8</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">9</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">10</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">11</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">12</span>
+
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">13</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">14</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">15</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">16</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">17</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">18</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">19</span>
+
+            <!-- Dec 20 (Income) -->
+            <button type="button" class="h-10 rounded-md hover:bg-dark-surface-container-high flex flex-col items-center justify-center text-dark-on-surface">
+              <span data-design-text-token="mono-sm">20</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-dark-income"></span>
+            </button>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">21</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">22</span>
+            <!-- Dec 23 (Internet) -->
+            <button type="button" class="h-10 rounded-md hover:bg-dark-surface-container-high flex flex-col items-center justify-center text-dark-on-surface">
+              <span data-design-text-token="mono-sm">23</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-cat-internet"></span>
+            </button>
+            <!-- Dec 24 (Selected Today: Food + Transport) -->
+            <button type="button" class="h-10 rounded-md bg-dark-primary-container text-dark-on-primary-container flex flex-col items-center justify-center shadow-md">
+              <span data-design-text-token="mono-sm">24</span>
+              <span class="flex items-center gap-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-cat-food"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-cat-transport"></span>
+              </span>
+            </button>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">25</span>
+            <span class="h-10 flex items-center justify-center text-dark-on-surface-variant" data-design-text-token="mono-sm">26</span>
+          </div>
+        </article>
+
+        <!-- Selected Day Transactions -->
+        <section class="flex flex-col gap-gutter-sm" aria-label="Selected day details">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <span class="font-label text-label-sm text-dark-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Dec 24 · 2 items</span>
+            <span class="font-mono text-mono-sm text-dark-expense tabular-nums" data-design-text-token="mono-sm">-৳240</span>
+          </div>
+          <ul class="rounded-xl glass-dark border border-dark-outline-variant/60 divide-y divide-dark-outline-variant/40 overflow-hidden">
+            <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-cat-food/20 text-cat-food inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined">restaurant</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Lunch</span>
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Food · Cash · 1:15 PM</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-dark-expense tabular-nums" data-design-text-token="mono-md">-৳180</span>
+            </li>
+            <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-10 h-10 rounded-md bg-cat-transport/20 text-cat-transport inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined">directions_bus</span>
+                </span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-lg text-dark-on-surface" data-design-text-token="label-lg">Transport</span>
+                  <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Transport · Cash · 9:30 AM</span>
+                </div>
+              </div>
+              <span class="font-mono text-mono-md text-dark-expense tabular-nums" data-design-text-token="mono-md">-৳60</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Shell Parity with Home, History Active) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 px-gutter-md pb-gutter-md pt-gutter-xs">
+      <div class="glass-dark rounded-xl border border-dark-outline-variant/70 px-gutter-sm py-gutter-xs grid grid-cols-5 items-center relative">
+        <a href="#home" class="ripple-surface min-h-[48px] flex flex-col items-center justify-center gap-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+
+        <a href="#history" aria-current="page" class="ripple-surface min-h-[48px] flex flex-col items-center justify-center gap-gutter-xs text-dark-primary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">history</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">History</span>
+        </a>
+
+        <!-- Center "+" Action Button -->
+        <div class="flex items-center justify-center -mt-7">
+          <button type="button" aria-label="Add transaction" class="ripple-surface fab-cobalt-glow w-14 h-14 rounded-full text-dark-on-primary-container inline-flex items-center justify-center transition-transform duration-tap-press ease-tap-press hover:scale-105 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-transfer">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">add</span>
+          </button>
+        </div>
+
+        <a href="#reports" class="ripple-surface min-h-[48px] flex flex-col items-center justify-center gap-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bar_chart</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Reports</span>
+        </a>
+
+        <a href="#more" class="ripple-surface min-h-[48px] flex flex-col items-center justify-center gap-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface transition-colors">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">apps</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- Interactive View Switch, Search, Filter & Ripple Script -->
+  <script>
+    (function () {
+      var btnList = document.getElementById('btn-list-view');
+      var btnCal = document.getElementById('btn-calendar-view');
+      var listPanel = document.getElementById('list-view-panel');
+      var calPanel = document.getElementById('calendar-view-panel');
+
+      function setView(mode) {
+        var isList = mode === 'list';
+        listPanel.hidden = !isList;
+        calPanel.hidden = isList;
+        btnList.setAttribute('aria-selected', String(isList));
+        btnCal.setAttribute('aria-selected', String(!isList));
+        btnList.className = isList
+          ? 'ripple-surface min-h-[36px] px-gutter-md rounded-full bg-dark-primary-container text-dark-on-primary-container inline-flex items-center gap-gutter-xs font-label text-label-sm transition-transform duration-tap-press active:scale-95'
+          : 'ripple-surface min-h-[36px] px-gutter-md rounded-full text-dark-on-surface-variant hover:text-dark-on-surface inline-flex items-center gap-gutter-xs font-label text-label-sm transition-transform duration-tap-press active:scale-95';
+        btnCal.className = !isList
+          ? 'ripple-surface min-h-[36px] px-gutter-md rounded-full bg-dark-primary-container text-dark-on-primary-container inline-flex items-center gap-gutter-xs font-label text-label-sm transition-transform duration-tap-press active:scale-95'
+          : 'ripple-surface min-h-[36px] px-gutter-md rounded-full text-dark-on-surface-variant hover:text-dark-on-surface inline-flex items-center gap-gutter-xs font-label text-label-sm transition-transform duration-tap-press active:scale-95';
+      }
+
+      btnList.addEventListener('click', function () { setView('list'); });
+      btnCal.addEventListener('click', function () { setView('calendar'); });
+
+      var activeFilter = 'all';
+      var searchInput = document.getElementById('history-search');
+      var items = document.querySelectorAll('.tx-item');
+      var groups = document.querySelectorAll('.tx-group');
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        items.forEach(function (item) {
+          var matchSearch = !q || (item.dataset.search || '').indexOf(q) !== -1;
+          var matchChip = true;
+          if (activeFilter.indexOf('cat:') === 0) {
+            matchChip = item.dataset.cat === activeFilter.slice(4);
+          } else if (activeFilter.indexOf('wallet:') === 0) {
+            matchChip = item.dataset.wallet === activeFilter.slice(7);
+          }
+          item.hidden = !(matchSearch && matchChip);
+        });
+        groups.forEach(function (g) {
+          var visible = g.querySelectorAll('.tx-item:not([hidden])').length;
+          g.hidden = visible === 0;
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+
+      document.querySelectorAll('.filter-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeFilter = chip.dataset.filter || 'all';
+          document.querySelectorAll('.filter-chip').forEach(function (c) {
+            var selected = c === chip;
+            c.classList.toggle('bg-dark-primary-container', selected);
+            c.classList.toggle('text-dark-on-primary-container', selected);
+            c.classList.toggle('border-cobalt-glow', selected);
+            c.classList.toggle('glass-dark', !selected);
+            c.classList.toggle('text-dark-on-surface', !selected);
+          });
+          applyFilters();
+        });
+      });
+
+      document.querySelectorAll('.ripple-surface').forEach(function (el) {
+        el.addEventListener('pointerdown', function (e) {
+          var rect = el.getBoundingClientRect();
+          var size = Math.max(rect.width, rect.height);
+          var wave = document.createElement('span');
+          wave.className = 'ripple-wave';
+          wave.style.width = wave.style.height = size + 'px';
+          wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          el.appendChild(wave);
+          wave.addEventListener('animationend', function () { wave.remove(); });
+        });
+      });
+    })();
+  </script>
+
+
+<script type="module" src="../app.js"></script>
+<script src="../nav.js"></script>
+</body></html>

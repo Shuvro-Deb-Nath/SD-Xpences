@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Categories (Light Mode) — SD-Xpences</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-glow': '#1A56FF',
+        'obsidian-base': '#070911',
+        'wallet-cash': '#10B981',
+        'wallet-bkash': '#E2136E',
+        'cat-food': '#FF7A33',
+        'cat-transport': '#00B4D8',
+        'cat-education': '#8B5CF6',
+        'cat-mobile': '#EC4899',
+        'cat-internet': '#3B82F6',
+        'cat-shopping': '#F59E0B',
+        'cat-health': '#10B981',
+        'cat-entertainment': '#A855F7',
+        'cat-lent': '#06B6D4',
+        'cat-others': '#64748B',
+        'light-income': '#006E49',
+        'light-expense': '#BE2B47',
+        'light-transfer': '#006687',
+        'light-warning': '#976813',
+        'light-primary': '#003FD1',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A56FF',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4659A6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#9AACFF',
+        'light-on-secondary-container': '#122975',
+        'light-tertiary': '#972900',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C13700',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F6FF',
+        'light-on-background': '#0D111C',
+        'light-surface': '#F4F6FF',
+        'light-surface-dim': '#D9D9E6',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EDF0FF',
+        'light-surface-container': '#E4E8FA',
+        'light-surface-container-high': '#DCE1F5',
+        'light-surface-container-highest': '#D2D8EE',
+        'light-on-surface': '#0D111C',
+        'light-surface-variant': '#E0E1F6',
+        'light-on-surface-variant': '#3D4357',
+        'light-outline': '#6E748C',
+        'light-outline-variant': '#C3C5D9',
+        'light-inverse-surface': '#141824',
+        'light-inverse-on-surface': '#F0EFFD',
+        'light-inverse-primary': '#B8C4FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-income': '#00E59B',
+        'dark-expense': '#FF5C7A',
+        'dark-transfer': '#22D3EE',
+        'dark-warning': '#FFB020',
+        'dark-primary': '#B8C4FF',
+        'dark-on-primary': '#002584',
+        'dark-primary-container': '#1A56FF',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B8C4FF',
+        'dark-on-secondary': '#122975',
+        'dark-secondary-container': '#30438F',
+        'dark-on-secondary-container': '#E6E8FF',
+        'dark-tertiary': '#FFB59F',
+        'dark-on-tertiary': '#5F1600',
+        'dark-tertiary-container': '#C13700',
+        'dark-on-tertiary-container': '#FFE4DC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#070911',
+        'dark-on-background': '#F0F3FF',
+        'dark-surface': '#070911',
+        'dark-surface-dim': '#070911',
+        'dark-surface-bright': '#202536',
+        'dark-surface-container-lowest': '#0C0F1A',
+        'dark-surface-container-low': '#111626',
+        'dark-surface-container': '#161C30',
+        'dark-surface-container-high': '#1E2640',
+        'dark-surface-container-highest': '#26304F',
+        'dark-on-surface': '#F0F3FF',
+        'dark-surface-variant': '#28304A',
+        'dark-on-surface-variant': '#B8C0D9',
+        'dark-outline': '#7D87A6',
+        'dark-outline-variant': '#2E3756',
+        'dark-inverse-surface': '#F0F3FF',
+        'dark-inverse-on-surface': '#0D111C',
+        'dark-inverse-primary': '#004AF0',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'tap-press': '120ms',
+        'ripple-wave': '450ms',
+        'surface-enter': '320ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'tap-press': '0ms',
+        'ripple-wave': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-press': 'cubic-bezier(0.2, 0, 0, 1)',
+        'ripple-wave': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    .bg-daylight-aurora {
+      background:
+        radial-gradient(120% 60% at 85% -5%, rgba(26, 86, 255, 0.14) 0%, rgba(26, 86, 255, 0) 60%),
+        radial-gradient(90% 50% at 10% 25%, rgba(0, 180, 216, 0.12) 0%, rgba(0, 180, 216, 0) 55%),
+        radial-gradient(80% 45% at 90% 75%, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0) 60%),
+        #F4F6FF;
+    }
+
+    .glass-light {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(237, 240, 255, 0.78) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow:
+        0 10px 26px -10px rgba(13, 17, 28, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .fab-cobalt-glow {
+      background: linear-gradient(135deg, #00B4D8 0%, #1A56FF 55%, #003FD1 100%);
+      box-shadow:
+        0 10px 24px -4px rgba(0, 63, 209, 0.45),
+        0 0 0 4px rgba(244, 246, 255, 0.95),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-cobalt-glow {
+      background: linear-gradient(135deg, #1A56FF 0%, #003FD1 65%, #002EA8 100%);
+      box-shadow:
+        0 10px 24px -6px rgba(0, 63, 209, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .ripple-surface {
+      position: relative;
+      overflow: hidden;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(26, 86, 255, 0.28) 0%, rgba(0, 180, 216, 0.15) 60%, transparent 75%);
+      transform: scale(0);
+      animation: waterRipple 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+    @keyframes waterRipple {
+      to { transform: scale(3.5); opacity: 0; }
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-enter-1 { animation: cardEnter 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-enter-1 { animation: none; }
+    }
+  </style>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-192.png"><meta name="theme-color" content="#050a1f"></head>
+<body class="bg-daylight-aurora text-light-on-surface font-body antialiased selection:bg-cobalt-glow selection:text-light-on-primary-container">
+
+  <div class="min-h-[884px] max-w-[390px] mx-auto flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md sticky top-0 z-20 backdrop-blur-xl bg-light-surface/80 border-b border-light-outline-variant/60">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="#more" aria-label="Back to More" class="ripple-surface w-11 h-11 inline-flex items-center justify-center rounded-full glass-light border border-light-outline-variant/70 text-light-on-surface transition-transform duration-tap-press active:scale-95">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-md text-light-on-surface tracking-tight" data-design-text-token="title-md">Categories</h1>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">10 categories</span>
+        </div>
+      </div>
+
+      <button id="btn-new-cat" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="ripple-surface min-h-[44px] px-gutter-lg py-gutter-sm rounded-full btn-cobalt-glow text-light-on-primary-container inline-flex items-center gap-gutter-xs font-label text-label-lg transition-transform duration-tap-press active:scale-95">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+        <span data-design-text-token="label-lg">Add Category</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-md">
+
+      <section class="animate-enter-1 flex flex-col gap-gutter-sm" aria-label="Category list">
+
+        <!-- 1. Food -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Food" data-subs="Lunch, Dinner, Groceries, Snacks" data-icon="restaurant">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-food/15 border border-cat-food/30 text-cat-food inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">restaurant</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Food</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Lunch · Dinner · Groceries · Snacks</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 2. Transport -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Transport" data-subs="Bus, Rickshaw, CNG, Fuel" data-icon="directions_bus">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-transport/15 border border-cat-transport/30 text-cat-transport inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">directions_bus</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Transport</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Bus · Rickshaw · CNG · Fuel</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 3. Education -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Education" data-subs="Books, Tuition, Courses" data-icon="school">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-education/15 border border-cat-education/30 text-cat-education inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">school</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Education</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Books · Tuition · Courses</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 4. Mobile -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Mobile" data-subs="Recharge, Data Pack" data-icon="smartphone">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-mobile/15 border border-cat-mobile/30 text-cat-mobile inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">smartphone</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Mobile</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Recharge · Data Pack</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 5. Internet -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Internet" data-subs="Broadband, Router" data-icon="wifi">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-internet/15 border border-cat-internet/30 text-cat-internet inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">wifi</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Internet</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Broadband · Router</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 6. Shopping -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Shopping" data-subs="Clothing, Tech, Home" data-icon="shopping_bag">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-shopping/15 border border-cat-shopping/30 text-cat-shopping inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">shopping_bag</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Shopping</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Clothing · Tech · Home</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 7. Health -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Health" data-subs="Medicine, Doctor, Fitness" data-icon="medical_services">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-health/15 border border-cat-health/30 text-cat-health inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">medical_services</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Health</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Medicine · Doctor · Fitness</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 8. Entertainment -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Entertainment" data-subs="Streaming, Games, Outing" data-icon="movie">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-entertainment/15 border border-cat-entertainment/30 text-cat-entertainment inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">movie</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Entertainment</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Streaming · Games · Outing</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 9. Lent -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Lent" data-subs="Friends, Family" data-icon="handshake">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-lent/15 border border-cat-lent/30 text-cat-lent inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">handshake</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Lent</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Friends · Family</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+        <!-- 10. Others -->
+        <article class="cat-row ripple-surface glass-light rounded-xl border border-light-outline-variant/80 p-gutter-md flex items-center justify-between gap-gutter-md cursor-pointer active:scale-[0.99] transition-transform duration-tap-press" data-name="Others" data-subs="Gifts, Misc" data-icon="category">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-10 h-10 rounded-md bg-cat-others/15 border border-cat-others/30 text-cat-others inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined">category</span>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Others</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Gifts · Misc</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">edit</span>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Shell Parity, More Active) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 px-gutter-md pb-gutter-md pt-gutter-xs">
+      <div class="glass-light rounded-xl border border-light-outline-variant/80 px-gutter-sm py-gutter-xs grid grid-cols-5 items-center relative">
+        <a href="#home" class="ripple-surface min-h-[48px] flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+
+        <a href="#history" class="ripple-surface min-h-[48px] flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">history</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">History</span>
+        </a>
+
+        <div class="flex items-center justify-center -mt-7">
+          <button type="button" aria-label="Add transaction" class="ripple-surface fab-cobalt-glow w-14 h-14 rounded-full text-light-on-primary-container inline-flex items-center justify-center transition-transform duration-tap-press ease-tap-press hover:scale-105 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-glow">
+            <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">add</span>
+          </button>
+        </div>
+
+        <a href="#reports" class="ripple-surface min-h-[48px] flex flex-col items-center justify-center gap-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bar_chart</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Reports</span>
+        </a>
+
+        <a href="#more" aria-current="page" class="ripple-surface min-h-[48px] flex flex-col items-center justify-center gap-gutter-xs text-light-primary">
+          <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">apps</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Add / Edit Category Modal Sheet -->
+    <div id="cat-modal" hidden class="fixed inset-0 z-40 bg-light-on-surface/35 backdrop-blur-md flex items-end justify-center">
+      <div class="w-full max-w-[390px] glass-light rounded-t-xl border-t border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 id="cat-modal-title" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Edit Category</h2>
+          <button id="btn-close-cat" type="button" aria-label="Close category editor" class="w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Category Name</span>
+            <input id="input-cat-name" type="text" value="Food" class="min-h-[44px] px-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Subcategories (comma separated)</span>
+            <input id="input-cat-subs" type="text" value="Lunch, Dinner, Groceries, Snacks" class="min-h-[44px] px-gutter-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md">
+          </label>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Icon</span>
+            <div class="grid grid-cols-5 gap-gutter-sm">
+              <button type="button" aria-label="Restaurant icon" class="h-10 rounded-md bg-light-primary-container/15 border border-light-primary text-light-primary inline-flex items-center justify-center"><span class="material-symbols-outlined">restaurant</span></button>
+              <button type="button" aria-label="Transport icon" class="h-10 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant inline-flex items-center justify-center"><span class="material-symbols-outlined">directions_bus</span></button>
+              <button type="button" aria-label="Education icon" class="h-10 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant inline-flex items-center justify-center"><span class="material-symbols-outlined">school</span></button>
+              <button type="button" aria-label="Shopping icon" class="h-10 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant inline-flex items-center justify-center"><span class="material-symbols-outlined">shopping_bag</span></button>
+              <button type="button" aria-label="Health icon" class="h-10 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant inline-flex items-center justify-center"><span class="material-symbols-outlined">medical_services</span></button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Color</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" aria-label="Orange" class="w-8 h-8 rounded-full bg-cat-food ring-2 ring-light-on-surface"></button>
+              <button type="button" aria-label="Cyan" class="w-8 h-8 rounded-full bg-cat-transport"></button>
+              <button type="button" aria-label="Violet" class="w-8 h-8 rounded-full bg-cat-education"></button>
+              <button type="button" aria-label="Pink" class="w-8 h-8 rounded-full bg-cat-mobile"></button>
+              <button type="button" aria-label="Blue" class="w-8 h-8 rounded-full bg-cat-internet"></button>
+              <button type="button" aria-label="Amber" class="w-8 h-8 rounded-full bg-cat-shopping"></button>
+              <button type="button" aria-label="Emerald" class="w-8 h-8 rounded-full bg-cat-health"></button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-save-cat" type="button" class="ripple-surface min-h-[48px] w-full rounded-full btn-cobalt-glow text-light-on-primary-container font-label text-label-lg">
+          <span data-design-text-token="label-lg">Save Category</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Saved Toast -->
+    <div id="cat-toast" hidden class="fixed bottom-24 left-1/2 -translate-x-1/2 px-gutter-lg py-gutter-sm rounded-full glass-light border border-light-income/50 text-light-income font-label text-label-sm shadow-xl z-50">
+      <span data-design-text-token="label-sm">Category saved!</span>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var modal = document.getElementById('cat-modal');
+      var title = document.getElementById('cat-modal-title');
+      var nameIn = document.getElementById('input-cat-name');
+      var subsIn = document.getElementById('input-cat-subs');
+      var toast = document.getElementById('cat-toast');
+
+      document.getElementById('btn-new-cat').addEventListener('click', function () {
+        title.textContent = 'New Category';
+        nameIn.value = '';
+        subsIn.value = '';
+        modal.hidden = false;
+      });
+
+      document.querySelectorAll('.cat-row').forEach(function (row) {
+        row.addEventListener('click', function () {
+          title.textContent = 'Edit ' + row.getAttribute('data-name');
+          nameIn.value = row.getAttribute('data-name');
+          subsIn.value = row.getAttribute('data-subs');
+          modal.hidden = false;
+        });
+      });
+
+      document.getElementById('btn-close-cat').addEventListener('click', function () { modal.hidden = true; });
+      document.getElementById('btn-save-cat').addEventListener('click', function () {
+        modal.hidden = true;
+        toast.hidden = false;
+        setTimeout(function () { toast.hidden = true; }, 2000);
+      });
+
+      document.querySelectorAll('.ripple-surface').forEach(function (el) {
+        el.addEventListener('pointerdown', function (e) {
+          var rect = el.getBoundingClientRect();
+          var size = Math.max(rect.width, rect.height);
+          var wave = document.createElement('span');
+          wave.className = 'ripple-wave';
+          wave.style.width = wave.style.height = size + 'px';
+          wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          el.appendChild(wave);
+          wave.addEventListener('animationend', function () { wave.remove(); });
+        });
+      });
+    })();
+  </script>
+
+
+<script type="module" src="../app.js"></script>
+<script src="../nav.js"></script>
+</body></html>
