@@ -51,7 +51,7 @@ const label = e => e.type === "transfer" ? `${e.wallet} → ${e.to}` : e.categor
 const signed = e => (e.type === "income" ? "+" : e.type === "expense" ? "-" : "") + taka(e.amount);
 const hide = s => $$(s).forEach(el => { el.style.display = "none"; });
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const row = e => `<li data-id="${e.id}" style="display:flex;justify-content:space-between;gap:12px;padding:14px;margin:8px 0;border:1px solid rgba(127,160,255,.25);border-radius:18px"><span>${esc(e.note || label(e))}<br><small style="opacity:.7">${esc(label(e))} · ${esc(e.wallet)} · ${e.date.replace("T", " ")}${e.fee ? " · fee " + taka(e.fee) : ""}${e.sub ? " · " + esc(e.sub) : ""}${e.tags?.length ? " · " + esc(e.tags.join(" ")) : ""}</small></span><b>${signed(e)}</b></li>`;
+const row = e => `<li data-id="${e.id}" style="display:flex;justify-content:space-between;gap:12px;padding:14px;margin:8px 0;border:1px solid rgba(127,160,255,.25);border-radius:18px"><span>${esc(e.note || label(e))}<br><small style="opacity:.7">${esc(label(e))} · ${esc(e.wallet)} · ${new Date(e.date).toLocaleString("en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}${e.fee ? " · fee " + taka(e.fee) : ""}${e.sub ? " · " + esc(e.sub) : ""}${e.tags?.length ? " · " + esc(e.tags.join(" ")) : ""}</small></span><b>${signed(e)}</b></li>`;
 
 function renderHistory() {
   const q = view.query.toLowerCase(), [kind, value] = view.filter.split(":");
@@ -64,7 +64,7 @@ function renderHistory() {
   ).sort((a, b) => (view.newest ? 1 : -1) * b.date.localeCompare(a.date));
   $('section[aria-label="History header and view switch"] [data-design-text-token="label-sm"]').textContent = `${shown.length} transactions`;
   $("#list-view-panel").innerHTML = shown.length ? `<p style="opacity:.7">Tap an entry to view, edit or delete it.</p><ul>${shown.map(row).join("")}</ul>`
-    : `<div style="padding:40px 16px;text-align:center"><span class="material-symbols-outlined" style="font-size:48px;color:#38bdf8">water_drop</span><p>${entries.length ? "Nothing matches" : "No transactions yet"}</p><p style="opacity:.7">${entries.length ? "Change the search or filters." : "Tap + to add your first income or expense."}</p></div>`;
+    : `<div style="padding:40px 16px;text-align:center"><img src="../icon-192.png" alt="" style="width:64px;height:64px;border-radius:16px;margin:auto"><p>${entries.length ? "Nothing matches" : "No transactions yet"}</p><p style="opacity:.7">${entries.length ? "Change the search or filters." : "Tap + to add your first income or expense."}</p></div>`;
   $("#sdx-clear").hidden = !f;
 }
 
@@ -508,6 +508,7 @@ window.addEventListener("click", ev => {
 }, true);
 
 window.sdxReady = true;
+const reveal = () => document.documentElement.classList.add("sdx-ready");
 // The design has December 2026 typed in; show the real month.
 for (const n of $$("body *").filter(n => !n.children.length && /Dec(ember)? 2026/.test(n.textContent) && !["SCRIPT", "STYLE"].includes(n.tagName))) {
   n.textContent = n.textContent.replace(/Dec(ember)? 2026/, (_, long) => new Date().toLocaleDateString("en-US", { month: long ? "long" : "short", year: "numeric" }));
@@ -563,12 +564,13 @@ A.onAuthStateChanged(auth, async user => {
       mail.previousElementSibling.textContent = user.displayName || "Signed in";
     }
   }
-  if (!user) { if (!["splash", "sign_in"].includes(name)) go("sign_in"); return; }
+  if (!user) { if (!["splash", "sign_in"].includes(name)) go("sign_in"); else reveal(); return; }
   const fail = e => alert(e.message);
   if (["sign_in", "first_time_setup"].includes(name)) {
     const s = await F.getDoc(ref("meta", "opening")).catch(fail);
     if (s?.exists()) go("home");
     else if (s && name === "sign_in") go("first_time_setup");
+    else reveal();
     return;
   }
   F.onSnapshot(ref("meta", "budgets"), s => { if (s.exists()) budgets = s.data(); render(); }, fail);
@@ -576,6 +578,8 @@ A.onAuthStateChanged(auth, async user => {
   F.onSnapshot(ref("meta", "loans"), s => { if (s.exists()) loans = s.data().list; render(); }, fail);
   F.onSnapshot(ref("meta", "categories"), s => { if (s.exists()) categories = s.data().list; render(); window.sdxRedraw?.(); }, fail);
   F.onSnapshot(ref("meta", "opening"), s => { if (s.exists()) { opening = s.data(); loaded = true; render(); window.sdxRedraw?.(); if (name === "add_transaction" && entries.length) fillForm(); } }, fail);
+  const first = r => new Promise(done => F.onSnapshot(r, () => done(), () => done()));
+  setTimeout(() => Promise.all([F.collection(db, "users", user.uid, "tx"), ...["opening", "categories", "budgets", "goals", "loans"].map(d => ref("meta", d))].map(first)).then(reveal));
   F.onSnapshot(F.collection(db, "users", user.uid, "tx"), s => { entries = s.docs.map(d => d.data()).map(e => (e.category ? { ...e, category: NAMES[e.category] || e.category } : e)); render(); if (loaded && name === "add_transaction") fillForm(); }, fail);
 });
 
@@ -735,8 +739,9 @@ function renderCalendar() {
   const count = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
   const cells = Array(calMonth.getDay()).fill("<span></span>");
   for (let d = 1; d <= count; d++) {
-    const date = `${key}-${String(d).padStart(2, "0")}`, spent = totals(date).exp;
-    cells.push(`<button type="button" data-day="${date}" style="padding:6px 0;min-height:48px;border-radius:12px;border:1px solid ${date === calDay ? "#00d4ff" : "rgba(127,160,255,.25)"}">${d}<br><small style="color:#f43f5e;font-size:10px">${spent ? Math.round(spent) : "&nbsp;"}</small></button>`);
+    const date = `${key}-${String(d).padStart(2, "0")}`, { exp: spent, inc: got } = totals(date);
+    const short = n => "৳" + (n >= 10000 ? +(n / 1000).toFixed(1) + "k" : Math.round(n));
+    cells.push(`<button type="button" data-day="${date}" style="padding:6px 0;min-height:48px;border-radius:12px;border:1px solid ${date === calDay ? "#00d4ff" : "rgba(127,160,255,.25)"}">${d}<br><small style="display:block;min-height:24px;font-size:9px;line-height:12px;font-weight:700"><span style="color:#f43f5e">${spent ? short(spent) : ""}</span><br><span style="color:#10b981">${got ? "+" + short(got) : ""}</span></small></button>`);
   }
   const list = calDay ? entries.filter(e => e.date.startsWith(calDay)) : [];
   panel.innerHTML = between('<button type="button" data-move="-1">‹ Previous</button>', `${calMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })} <button type="button" data-move="1">Next ›</button>`)
@@ -919,7 +924,8 @@ if (name === "history_search_filter") {
 
 // The keypad opens on top of the Add page, so nothing already typed is lost.
 if (name === "add_transaction") {
-  $("#tx-amount").parentElement.insertAdjacentHTML("afterend", '<button type="button" id="sdx-calc" style="width:100%;padding:8px;border-radius:14px;border:1px solid #2b4bb8">Open calculator</button>');
+  const amountLabel = $$("span, label").find(n => !n.children.length && /^amount$/i.test(n.textContent.trim()));
+  amountLabel.insertAdjacentHTML("beforebegin", '<button type="button" id="sdx-calc" aria-label="Open calculator" style="flex:none;width:40px;height:40px;margin-right:8px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(135deg,#2563ff,#0891b2);color:#fff"><span class="material-symbols-outlined">calculate</span></button>');
   $("#sdx-calc").addEventListener("click", () => {
     const frame = document.createElement("iframe");
     frame.id = "sdx-keypad"; frame.title = "Calculator";

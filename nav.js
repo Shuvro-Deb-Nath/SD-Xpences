@@ -11,7 +11,7 @@
   const warn = msg => {
     const box = document.createElement("div");
     box.textContent = msg;
-    box.style.cssText = "position:fixed;inset:0 0 auto;z-index:9999;padding:16px;background:#b91c1c;color:#fff;font:600 15px/1.4 system-ui;text-align:center";
+    box.style.cssText = "position:fixed;inset:0 0 auto;z-index:9999;padding:16px;visibility:visible;background:#b91c1c;color:#fff;font:600 15px/1.4 system-ui;text-align:center";
     document.body.append(box);
   };
   if (location.protocol === "file:") return warn("Sign-in cannot work when a file is opened directly. In VS Code, right-click index.html and choose Open with Live Server.");
