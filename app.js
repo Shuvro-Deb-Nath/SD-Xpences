@@ -48,10 +48,15 @@ let tags = [], splitting = false, catClasses;
 const view = { filter: "all", query: "", newest: true };
 const month = () => new Date().toLocaleDateString("en-CA").slice(0, 7);
 const label = e => e.type === "transfer" ? `${e.wallet} → ${e.to}` : e.category || "Income";
+const dmy = d => { d = new Date(d); return `${d.getDate()} ${d.toLocaleDateString("en-US", { month: "long" })} ${d.getFullYear()}`; };
+const clock = d => new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const monthSoFar = () => { const d = new Date(); return d.getDate() === 1 ? dmy(d) : `1–${dmy(d)}`; };
+const TONE = { income: "#10b981", expense: "#f43f5e", transfer: "#06b6d4" };
+const iconOf = e => e.type === "income" ? "arrow_downward" : e.type === "transfer" ? "swap_horiz" : categories.find(c => c.name === e.category)?.icon || "payments";
 const signed = e => (e.type === "income" ? "+" : e.type === "expense" ? "-" : "") + taka(e.amount);
 const hide = s => $$(s).forEach(el => { el.style.display = "none"; });
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const row = e => `<li data-id="${e.id}" style="display:flex;justify-content:space-between;gap:12px;padding:14px;margin:8px 0;border:1px solid rgba(127,160,255,.25);border-radius:18px"><span>${esc(e.note || label(e))}<br><small style="opacity:.7">${esc(label(e))} · ${esc(e.wallet)} · ${new Date(e.date).toLocaleString("en-US", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}${e.fee ? " · fee " + taka(e.fee) : ""}${e.sub ? " · " + esc(e.sub) : ""}${e.tags?.length ? " · " + esc(e.tags.join(" ")) : ""}</small></span><b>${signed(e)}</b></li>`;
+const row = e => `<li data-id="${e.id}" style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px;margin:8px 0;border:1px solid rgba(127,160,255,.25);border-radius:18px"><span class="material-symbols-outlined" style="flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:${TONE[e.type]};background:${TONE[e.type]}26">${esc(iconOf(e))}</span><span style="flex:1;min-width:0">${esc(e.note || label(e))}<br><small style="opacity:.7">${esc(label(e))} · ${esc(e.wallet)} · ${clock(e.date)}, ${dmy(e.date)}${e.fee ? " · fee " + taka(e.fee) : ""}${e.sub ? " · " + esc(e.sub) : ""}${e.tags?.length ? " · " + esc(e.tags.join(" ")) : ""}</small></span><b style="color:${TONE[e.type]}">${signed(e)}</b></li>`;
 
 function renderHistory() {
   const q = view.query.toLowerCase(), [kind, value] = view.filter.split(":");
@@ -81,7 +86,7 @@ function renderChart() {
     at += len; return arc;
   }).join("");
   token("mono-md", svg.parentElement).textContent = taka(total);
-  token("label-sm", card).textContent = new Date().toLocaleDateString("en-US", { month: "long" });
+  token("label-sm", card).textContent = monthSoFar();
   legend.innerHTML = Object.entries(spent).map(([c, v]) => `<div style="display:flex;justify-content:space-between"><span style="color:${colorOf(c)}">● ${c}</span><span>${taka(v)}</span></div>`).join("") || "<div>No spending yet</div>";
 }
 
@@ -151,7 +156,7 @@ function renderWallets(b, total) {
 function renderDetails() {
   const e = entries.find(x => x.id === sessionStorage.getItem("sdxId"));
   if (!e) return;
-  const when = new Date(e.date).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  const when = `${clock(e.date)}, ${dmy(e.date)}`;
   if (name === "delete_confirmation") {
     const box = $("#btn-confirm-delete").closest("div").parentElement;
     const text = $$("p", box)[0];
@@ -160,7 +165,7 @@ function renderDetails() {
       const role = leaf.dataset.sdx || (value === "Food · Lunch" ? "title" : /^Cash · Dec/.test(value) ? "meta" : value === "-৳180" ? "amount" : "");
       if (!role) continue;
       leaf.dataset.sdx = role;
-      leaf.textContent = role === "title" ? [label(e), e.note].filter(Boolean).join(" · ") : role === "meta" ? `${e.wallet} · ${e.date.slice(0, 10)}` : signed(e);
+      leaf.textContent = role === "title" ? [label(e), e.note].filter(Boolean).join(" · ") : role === "meta" ? `${e.wallet} · ${dmy(e.date)}` : signed(e);
     }
     if (text) text.textContent = `This will remove the ${signed(e)} ${label(e)} entry from ${e.wallet}.`;
     // The page behind the pop-up still holds design samples, so blank it.
@@ -212,7 +217,7 @@ function totals(prefix) {
 
 function renderReports() {
   const now = new Date(), prefix = period === "month" ? month() : month().slice(0, 4);
-  const title = period === "month" ? now.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : prefix;
+  const title = period === "month" ? monthSoFar() : `1 January – ${dmy(now)}`;
   const t = totals(prefix), net = t.inc - t.exp;
   const rate = t.inc ? `${(net / t.inc * 100).toFixed(1)}% saved` : "No income yet";
   const share = (v, all) => all ? Math.round(v / all * 100) : 0;
@@ -377,6 +382,7 @@ function render() {
   if (name === "data_backup") {
     relabel(/^\d+ tx$/, `${entries.length} tx`);
     relabel(/^Last synced/, "Signed in and syncing");
+    showSync();
   }
   if (name === "savings_goals") $("header h1").nextElementSibling.textContent = `${goals.length} goals`;
   if (name === "lent_borrowed") $("header h1").nextElementSibling.textContent = `${loans.length} records`;
@@ -405,40 +411,75 @@ function render() {
     const li = list.sample.cloneNode(true);
     const label = e.type === "transfer" ? `${e.wallet} → ${e.to}` : e.category || "Income";
     token("label-lg", li).textContent = e.note || label;
-    token("label-sm", li).textContent = `${label} · ${e.wallet} · ${e.date.slice(0, 10)}`;
+    token("label-sm", li).textContent = `${label} · ${e.wallet} · ${dmy(e.date)}`;
     token("mono-md", li).textContent = (e.type === "income" ? "+" : e.type === "expense" ? "-" : "") + taka(e.amount);
-    $('[aria-hidden="true"] span', li).textContent = e.type === "income" ? "arrow_downward" : e.type === "transfer" ? "swap_horiz" : "payments";
+    token("mono-md", li).style.color = TONE[e.type];
+    const icon = $('[aria-hidden="true"] span', li);
+    icon.textContent = iconOf(e);
+    icon.style.color = TONE[e.type];
+    icon.closest('[aria-hidden="true"]').style.background = TONE[e.type] + "26";
     return li;
   }));
 }
 
-let saving = false;
+// Expense, Income and Transfer each keep their own typed values until Save.
+const TYPES = ["expense", "income", "transfer"];
+const drafts = {};
+let tab = "expense", saving = false;
+const noteBox = () => $('input[placeholder*="ote"], textarea');
+const readDraft = () => ({ amount: $("#tx-amount").value, fee: feeInput.value, note: noteBox().value, date: $("#sdx-date").value, tags: [...tags], wallet: pick.wallet });
+function writeDraft(d = { amount: "", fee: "", note: "", date: "", tags: [], wallet: "Cash" }) {
+  $("#tx-amount").value = d.amount;
+  feeInput.value = d.fee;
+  noteBox().value = d.note;
+  $("#sdx-date").value = d.date;
+  tags = [...d.tags];
+  pick.wallet = d.wallet;
+  renderTags();
+  markWallet();
+}
+function showSaveLabel() {
+  const filled = TYPES.filter(t => Number(t === tab ? $("#tx-amount").value : drafts[t]?.amount) > 0);
+  const list = editId || !filled.length ? [tab] : filled;
+  $("#save-label").textContent = list.length === 1 && list[0] === "transfer" ? "Transfer Funds" : "Save " + list.map(t => t[0].toUpperCase() + t.slice(1)).join(" + ");
+}
+
+// Turns one tab's values into entries, or returns a message saying what is wrong.
+function build(type, d) {
+  const amount = Number(d.amount), fee = Number(d.fee) || 0;
+  if (!(amount > 0) || fee < 0) return "Enter a valid amount for " + type;
+  const now = new Date();
+  const e = {
+    id: editId || crypto.randomUUID(), type, amount, fee, wallet: d.wallet, note: d.note.trim(), tags: d.tags,
+    date: d.date || `${now.toLocaleDateString("en-CA")}T${now.toTimeString().slice(0, 5)}`
+  };
+  if (type === "transfer") {
+    Object.assign(e, { wallet: $("#sdx-from").value, to: $("#sdx-to").value });
+    if (e.wallet === e.to) return "Choose two different wallets";
+  }
+  if (type !== "expense") return [e];
+  Object.assign(e, { category: pick.category, sub: $("#sdx-sub").value });
+  if (!splitting) return [e];
+  const parts = $$(".sdx-split").map(r => ({ category: r.children[0].value, amount: Number(r.children[1].value) })).filter(p => p.amount > 0);
+  if (Math.abs(parts.reduce((x, p) => x + p.amount, 0) - amount) > 0.001) return "The split amounts must add up to " + taka(amount);
+  return parts.map((p, i) => ({ ...e, ...p, sub: "", fee: i ? 0 : fee, id: i ? crypto.randomUUID() : e.id }));
+}
+
 async function addEntry() {
   if (saving) return;
-  const type = $('[role="tab"][aria-selected="true"]').dataset.tab;
-  const amount = Number($("#tx-amount").value), fee = Number(feeInput?.value) || 0;
-  if (!(amount > 0) || fee < 0) return alert("Enter a valid amount");
-  const now = new Date();
-  const id = editId || crypto.randomUUID();
-  const from = $("#sdx-from")?.value, to = $("#sdx-to")?.value;
-  if (type === "transfer" && from === to) return alert("Choose two different wallets");
-  const e = {
-    id, type, amount, fee, wallet: type === "transfer" ? from : pick.wallet,
-    note: $('input[placeholder*="ote"], textarea')?.value.trim() || "",
-    date: $("#sdx-date").value || `${now.toLocaleDateString("en-CA")}T${now.toTimeString().slice(0, 5)}`
-  };
-  if (type === "expense") Object.assign(e, { category: pick.category, sub: $("#sdx-sub").value });
-  e.tags = tags;
-  if (type === "transfer") e.to = to;
-  let list = [e];
-  if (splitting && type === "expense") {
-    const parts = $$(".sdx-split").map(r => ({ category: r.children[0].value, amount: Number(r.children[1].value) })).filter(p => p.amount > 0);
-    if (Math.abs(parts.reduce((x, p) => x + p.amount, 0) - amount) > 0.001) return alert("The split amounts must add up to " + taka(amount));
-    list = parts.map((p, i) => ({ ...e, ...p, sub: "", fee: i ? 0 : fee, id: i ? crypto.randomUUID() : id }));
+  drafts[tab] = readDraft();
+  const filled = editId ? [tab] : TYPES.filter(t => drafts[t] && drafts[t].amount !== "" && Number(drafts[t].amount) !== 0);
+  if (!filled.length) return alert("Enter a valid amount");
+  const list = [];
+  for (const type of filled) {
+    const made = build(type, drafts[type]);
+    // Nothing is saved unless every tab is correct.
+    if (typeof made === "string") { $(`[data-tab="${type}"]`).click(); return alert(made); }
+    list.push(...made);
   }
   saving = true;
   await save(Promise.all(list.map(x => F.setDoc(ref("tx", x.id), x))));
-  notify(navigator.onLine ? "Transaction saved" : "Saved offline. It will sync later.");
+  notify(!navigator.onLine ? "Saved offline. It will sync later." : list.length > 1 ? `${list.length} transactions saved` : "Transaction saved");
   go("home");
 }
 
@@ -508,10 +549,33 @@ window.addEventListener("click", ev => {
 }, true);
 
 window.sdxReady = true;
+let pending = false, fromServer = false;
+function showSync() {
+  const at = Number(localStorage.sdxSynced), when = at ? `${clock(at)}, ${dmy(at)}` : "";
+  const state = !navigator.onLine ? "Offline" : pending ? "Syncing…" : fromServer ? "Synced" : "Checking…";
+  const text = state === "Synced" ? `Synced · ${when}` : when ? `${state} · last synced ${when}` : state;
+  for (const n of syncLines) n.textContent = text;
+  if (name === "transaction_details") $$('section[aria-label="Transaction metadata"] *').filter(n => !n.children.length && /^(Synced|Offline|Syncing|Checking)/.test(n.textContent.trim())).forEach(n => { n.textContent = text; });
+  if (name === "data_backup") $$("body *").filter(n => !n.children.length && /^(Signed in and syncing|Synced|Offline|Syncing|Checking)/.test(n.textContent.trim())).forEach(n => { n.textContent = text; });
+}
+addEventListener("online", showSync);
+addEventListener("offline", showSync);
+if (name === "add_transaction") {
+  const sheet = $("main");
+  sheet.style.flexGrow = "1";
+  sheet.parentElement.style.minHeight = "100dvh";
+}
 const reveal = () => document.documentElement.classList.add("sdx-ready");
-// The design has December 2026 typed in; show the real month.
-for (const n of $$("body *").filter(n => !n.children.length && /Dec(ember)? 2026/.test(n.textContent) && !["SCRIPT", "STYLE"].includes(n.tagName))) {
-  n.textContent = n.textContent.replace(/Dec(ember)? 2026/, (_, long) => new Date().toLocaleDateString("en-US", { month: long ? "long" : "short", year: "numeric" }));
+// Replace the month typed into the design. The sync line is filled in by showSync().
+const syncLines = [];
+// The header line sits next to a status dot, so look for the text itself.
+const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+for (let node; (node = walker.nextNode());) if (/Synced ·/.test(node.textContent)) syncLines.push(node);
+for (const n of $$("body *").filter(n => !n.children.length && !["SCRIPT", "STYLE"].includes(n.tagName))) {
+  const text = n.textContent.trim();
+  if (/Dec(ember)? 2026/.test(text)) {
+    n.textContent = n.closest("[data-filter]") ? "This month" : name === "add_transaction" ? dmy(new Date()) : text.replace(/Dec(ember)? 2026/, monthSoFar());
+  }
 }
 if (name === "add_transaction") {
   const buttons = $$(".cat-btn");
@@ -551,6 +615,17 @@ window.addEventListener("click", ev => {
   if (filter || ev.target.closest("#btn-sort")) setTimeout(renderHistory);
 });
 
+if (name === "add_transaction") {
+  for (const button of $$(".tx-tab")) button.addEventListener("click", () => {
+    const next = button.dataset.tab;
+    // When editing one entry, its values move with the chosen type.
+    if (!editId && next !== tab) { drafts[tab] = readDraft(); writeDraft(drafts[next]); }
+    tab = next;
+    showSaveLabel();
+  });
+  $("#tx-amount").addEventListener("input", showSaveLabel);
+  window.addEventListener("click", ev => { if (ev.target.closest(".quick-amt-btn, #btn-clear-amount")) setTimeout(showSaveLabel); });
+}
 if (startTab) $(`[data-tab="${startTab}"]`).click();
 
 if (onReports) renderReports();
@@ -576,6 +651,13 @@ A.onAuthStateChanged(auth, async user => {
   F.onSnapshot(ref("meta", "budgets"), s => { if (s.exists()) budgets = s.data(); render(); }, fail);
   F.onSnapshot(ref("meta", "goals"), s => { if (s.exists()) goals = s.data().list; render(); }, fail);
   F.onSnapshot(ref("meta", "loans"), s => { if (s.exists()) loans = s.data().list; render(); }, fail);
+  // A snapshot that came from the server, with nothing waiting to upload, means we are in sync.
+  F.onSnapshot(F.collection(db, "users", user.uid, "tx"), { includeMetadataChanges: true }, s => {
+    pending = !!s.metadata?.hasPendingWrites;
+    fromServer = !s.metadata?.fromCache;
+    if (fromServer && !pending) localStorage.sdxSynced = Date.now();
+    showSync();
+  }, fail);
   F.onSnapshot(ref("meta", "categories"), s => { if (s.exists()) categories = s.data().list; render(); window.sdxRedraw?.(); }, fail);
   F.onSnapshot(ref("meta", "opening"), s => { if (s.exists()) { opening = s.data(); loaded = true; render(); window.sdxRedraw?.(); if (name === "add_transaction" && entries.length) fillForm(); } }, fail);
   const first = r => new Promise(done => F.onSnapshot(r, () => done(), () => done()));
@@ -924,8 +1006,7 @@ if (name === "history_search_filter") {
 
 // The keypad opens on top of the Add page, so nothing already typed is lost.
 if (name === "add_transaction") {
-  const amountLabel = $$("span, label").find(n => !n.children.length && /^amount$/i.test(n.textContent.trim()));
-  amountLabel.insertAdjacentHTML("beforebegin", '<button type="button" id="sdx-calc" aria-label="Open calculator" style="flex:none;width:40px;height:40px;margin-right:8px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;background:linear-gradient(135deg,#2563ff,#0891b2);color:#fff"><span class="material-symbols-outlined">calculate</span></button>');
+  $('[aria-label="Quick amount adjustments"]').insertAdjacentHTML("beforebegin", '<button type="button" id="sdx-calc" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border-radius:999px;font-weight:700;color:#fff;background:linear-gradient(90deg,#2563ff,#0891b2);box-shadow:0 6px 18px rgba(37,99,255,.45)"><span class="material-symbols-outlined">calculate</span>Open calculator</button>');
   $("#sdx-calc").addEventListener("click", () => {
     const frame = document.createElement("iframe");
     frame.id = "sdx-keypad"; frame.title = "Calculator";
@@ -937,6 +1018,7 @@ if (name === "add_transaction") {
     if (ev.origin !== location.origin || !ev.data?.sdxCalc) return;
     if (ev.data.value > 0) $("#tx-amount").value = ev.data.value;
     $("#sdx-keypad")?.remove();
+    showSaveLabel();
   });
 }
 if (name === "calculator_keypad") {
