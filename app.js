@@ -51,12 +51,24 @@ const label = e => e.type === "transfer" ? `${e.wallet} → ${e.to}` : e.categor
 const dmy = d => { d = new Date(d); return `${d.getDate()} ${d.toLocaleDateString("en-US", { month: "long" })} ${d.getFullYear()}`; };
 const clock = d => new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 const monthSoFar = () => { const d = new Date(); return d.getDate() === 1 ? dmy(d) : `1–${dmy(d)}`; };
+const FEE_TYPES = {
+  custom: "Custom (type the fee)",
+  send: "Send Money",
+  priyoSend: "Send Money to Priyo number",
+  priyoAgent: "Cash Out, Priyo Agent (1.395%)",
+  agent: "Cash Out, other agent (1.85%)",
+  atm: "Cash Out, ATM (1.49%)",
+  bank: "bKash to Bank (1%)",
+  brac: "bKash to BRAC Bank (1.25%)",
+  addMoney: "Add Money from bank (free)"
+};
 const TONE = { income: "#10b981", expense: "#f43f5e", transfer: "#06b6d4" };
 const iconOf = e => e.type === "income" ? "arrow_downward" : e.type === "transfer" ? "swap_horiz" : categories.find(c => c.name === e.category)?.icon || "payments";
+const toneOf = e => (e.type === "expense" ? colorOf(e.category) : TONE[e.type]);
 const signed = e => (e.type === "income" ? "+" : e.type === "expense" ? "-" : "") + taka(e.amount);
 const hide = s => $$(s).forEach(el => { el.style.display = "none"; });
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const row = e => `<li data-id="${e.id}" style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px;margin:8px 0;border:1px solid rgba(127,160,255,.25);border-radius:18px"><span class="material-symbols-outlined" style="flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:${TONE[e.type]};background:${TONE[e.type]}26">${esc(iconOf(e))}</span><span style="flex:1;min-width:0">${esc(e.note || label(e))}<br><small style="opacity:.7">${esc(label(e))} · ${esc(e.wallet)} · ${clock(e.date)}, ${dmy(e.date)}${e.fee ? " · fee " + taka(e.fee) : ""}${e.sub ? " · " + esc(e.sub) : ""}${e.tags?.length ? " · " + esc(e.tags.join(" ")) : ""}</small></span><b style="color:${TONE[e.type]}">${signed(e)}</b></li>`;
+const row = e => `<li data-id="${e.id}" style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px;margin:8px 0;border:1px solid rgba(127,160,255,.25);border-radius:18px"><span class="material-symbols-outlined" style="flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:${toneOf(e)};background:${toneOf(e)}26">${esc(iconOf(e))}</span><span style="flex:1;min-width:0">${esc(e.note || label(e))}<br><small style="opacity:.7">${esc(label(e))} · ${esc(e.wallet)} · ${clock(e.date)}, ${dmy(e.date)}${e.fee ? " · fee " + taka(e.fee) : ""}${e.sub ? " · " + esc(e.sub) : ""}${e.tags?.length ? " · " + esc(e.tags.join(" ")) : ""}</small></span><b style="color:${TONE[e.type]}">${signed(e)}</b></li>`;
 
 function renderHistory() {
   const q = view.query.toLowerCase(), [kind, value] = view.filter.split(":");
@@ -191,6 +203,7 @@ function fillForm() {
   $(`[data-tab="${e.type}"]`).click();
   $("#tx-amount").value = e.amount;
   feeInput.value = e.fee || "";
+  $("#sdx-fee-type").value = e.feeType || "custom";
   $('input[placeholder*="ote"], textarea').value = e.note;
   $("#sdx-date").value = e.date;
   if (e.type === "transfer") { $("#sdx-from").value = e.wallet; $("#sdx-to").value = e.to; }
@@ -295,7 +308,11 @@ function renderCategories() {
     list.replaceChildren(...categories.map((c, i) => {
       const card = list.sample.cloneNode(true), info = card.firstElementChild;
       card.dataset.index = i;
-      $(".material-symbols-outlined", info).textContent = c.icon;
+      const icon = $(".material-symbols-outlined", info);
+      icon.textContent = c.icon;
+      icon.style.color = c.color;
+      icon.parentElement.style.background = c.color + "26";
+      icon.parentElement.style.borderColor = c.color + "66";
       info.lastElementChild.children[0].textContent = c.name;
       info.lastElementChild.children[1].textContent = c.subs.split(",").map(x => x.trim()).filter(Boolean).join(" · ");
       return card;
@@ -309,6 +326,10 @@ function renderCategories() {
     btn.className = c.name === pick.category ? catClasses.on : catClasses.off;
     btn.children[0].textContent = c.icon;
     btn.lastElementChild.textContent = c.name;
+    btn.children[0].style.color = c.color;
+    const chosen = c.name === pick.category;
+    btn.style.borderColor = chosen ? c.color : "";
+    btn.style.background = chosen ? c.color + "33" : "";
     return btn;
   }));
   const select = $("#sdx-sub"), chosen = select.value;
@@ -416,8 +437,8 @@ function render() {
     token("mono-md", li).style.color = TONE[e.type];
     const icon = $('[aria-hidden="true"] span', li);
     icon.textContent = iconOf(e);
-    icon.style.color = TONE[e.type];
-    icon.closest('[aria-hidden="true"]').style.background = TONE[e.type] + "26";
+    icon.style.color = toneOf(e);
+    icon.closest('[aria-hidden="true"]').style.background = toneOf(e) + "26";
     return li;
   }));
 }
@@ -427,8 +448,9 @@ const TYPES = ["expense", "income", "transfer"];
 const drafts = {};
 let tab = "expense", saving = false;
 const noteBox = () => $('input[placeholder*="ote"], textarea');
-const readDraft = () => ({ amount: $("#tx-amount").value, fee: feeInput.value, note: noteBox().value, date: $("#sdx-date").value, tags: [...tags], wallet: pick.wallet });
-function writeDraft(d = { amount: "", fee: "", note: "", date: "", tags: [], wallet: "Cash" }) {
+const readDraft = () => ({ amount: $("#tx-amount").value, fee: feeInput.value, note: noteBox().value, date: $("#sdx-date").value, tags: [...tags], wallet: pick.wallet, feeType: $("#sdx-fee-type").value });
+function writeDraft(d = { amount: "", fee: "", note: "", date: "", tags: [], wallet: "Cash", feeType: "custom" }) {
+  $("#sdx-fee-type").value = d.feeType;
   $("#tx-amount").value = d.amount;
   feeInput.value = d.fee;
   noteBox().value = d.note;
@@ -451,6 +473,7 @@ function build(type, d) {
   const now = new Date();
   const e = {
     id: editId || crypto.randomUUID(), type, amount, fee, wallet: d.wallet, note: d.note.trim(), tags: d.tags,
+    feeType: d.feeType,
     date: d.date || `${now.toLocaleDateString("en-CA")}T${now.toTimeString().slice(0, 5)}`
   };
   if (type === "transfer") {
@@ -488,7 +511,7 @@ window.addEventListener("click", ev => {
   const el = ev.target.closest("button, .wallet-btn, article[data-index]");
   if (!el) return;
   const text = el.innerText.replace(/\s+/g, " ").trim();
-  if (el.matches(".wallet-btn")) { pick.wallet = el.dataset.wallet; ev.stopImmediatePropagation(); markWallet(); return; }
+  if (el.matches(".wallet-btn")) { pick.wallet = el.dataset.wallet; ev.stopImmediatePropagation(); markWallet(); updateFee(); return; }
   if (el.matches(".cat-btn")) { pick.category = el.lastElementChild.textContent.trim(); ev.stopImmediatePropagation(); renderCategories(); return; }
   let action;
   const card = name === "categories" && ev.target.closest("article[data-index]");
@@ -616,15 +639,24 @@ window.addEventListener("click", ev => {
 });
 
 if (name === "add_transaction") {
+  let feeRow = feeInput;
+  while (!feeRow.textContent.includes("bKash Fee")) feeRow = feeRow.parentElement;
+  feeRow.insertAdjacentHTML("beforebegin", '<select id="sdx-fee-type" aria-label="bKash charge type" style="width:100%;background:#111a33;color:#fff;border-radius:14px;border:1px solid #2b4bb8;padding:12px"></select>');
+  $("#sdx-fee-type").append(...Object.entries(FEE_TYPES).map(([value, text]) => new Option(text, value)));
+  $("#sdx-fee-type").addEventListener("change", chooseFee);
+  feeInput.addEventListener("input", () => { $("#sdx-fee-type").value = "custom"; });
+  $("#tx-amount").addEventListener("input", updateFee);
+  document.addEventListener("change", ev => { if (ev.target.id === "sdx-from") updateFee(); });
   for (const button of $$(".tx-tab")) button.addEventListener("click", () => {
     const next = button.dataset.tab;
     // When editing one entry, its values move with the chosen type.
     if (!editId && next !== tab) { drafts[tab] = readDraft(); writeDraft(drafts[next]); }
     tab = next;
     showSaveLabel();
+    updateFee();
   });
   $("#tx-amount").addEventListener("input", showSaveLabel);
-  window.addEventListener("click", ev => { if (ev.target.closest(".quick-amt-btn, #btn-clear-amount")) setTimeout(showSaveLabel); });
+  window.addEventListener("click", ev => { if (ev.target.closest(".quick-amt-btn, #btn-clear-amount")) setTimeout(() => { showSaveLabel(); updateFee(); }); });
 }
 if (startTab) $(`[data-tab="${startTab}"]`).click();
 
@@ -1019,6 +1051,7 @@ if (name === "add_transaction") {
     if (ev.data.value > 0) $("#tx-amount").value = ev.data.value;
     $("#sdx-keypad")?.remove();
     showSaveLabel();
+    updateFee();
   });
 }
 if (name === "calculator_keypad") {
@@ -1045,4 +1078,46 @@ function renderDesktop() {
   [...plans.children].slice(1).forEach(c => c.remove());
   const lines = [...Object.entries(budgets.cats).map(([c, v]) => [`${c} budget`, t.cats[c] || 0, v]), ...goals.map(g => [`${g.name} goal`, g.saved, g.target])];
   plans.insertAdjacentHTML("beforeend", lines.map(([n, a, b]) => `<div>${between(esc(n), `${taka(a)} / ${taka(b)}`)}${bar(a, b)}</div>`).join("") || "<p>No budgets or goals yet</p>");
+}
+
+// ---- bKash charges (checked December 2026; change these numbers if bKash changes its rates) ----
+function bkashFee(type, amount) {
+  // Some rates depend on how much was already sent this way in the current month.
+  const used = sum(entries.filter(e => e.feeType === type && e.id !== editId && e.date.startsWith(month())).map(e => e.amount));
+  const total = used + amount;
+  let fee = 0;
+  if (type === "send") fee = amount <= 50 ? 0 : total <= 25000 ? 5 : 10;
+  if (type === "priyoSend") fee = amount <= 50 || total <= 25000 ? 0 : total <= 50000 ? 5 : 10;
+  if (type === "priyoAgent") {
+    const cheap = Math.min(amount, Math.max(0, 50000 - used));
+    fee = cheap * 0.01395 + (amount - cheap) * 0.0185;
+  }
+  if (type === "agent") fee = amount * 0.0185;
+  if (type === "atm") fee = amount * 0.0149;
+  if (type === "bank") fee = amount * 0.01;
+  if (type === "brac") fee = amount * 0.0125;
+  return Math.round(fee * 100) / 100;
+}
+function updateFee() {
+  const select = $("#sdx-fee-type");
+  if (!select) return;
+  select.hidden = tab === "income";
+  if (tab === "income") select.value = "custom";
+  // Charges only apply to money leaving bKash (Add Money is the free way in).
+  const source = tab === "transfer" ? $("#sdx-from")?.value : pick.wallet;
+  if (!["custom", "addMoney"].includes(select.value) && source !== "bKash") { select.value = "custom"; feeInput.value = ""; }
+  if (select.value === "custom") return;
+  const amount = Number($("#tx-amount").value) || 0;
+  feeInput.value = amount > 0 ? bkashFee(select.value, amount) : "";
+}
+function chooseFee() {
+  const type = $("#sdx-fee-type").value;
+  if (type === "custom") { feeInput.value = ""; return feeInput.focus(); }
+  if (type !== "addMoney") {
+    if (tab === "transfer") {
+      $("#sdx-from").value = "bKash";
+      if ($("#sdx-to").value === "bKash") $("#sdx-to").value = "Cash";
+    } else { pick.wallet = "bKash"; markWallet(); }
+  }
+  updateFee();
 }
