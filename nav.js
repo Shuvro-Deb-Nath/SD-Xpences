@@ -50,7 +50,31 @@
     addEventListener("pointerup", () => { glow.style.transform = ""; });
   }
 
-  if (name === "splash") setTimeout(() => location.replace(file("sign_in")), 2000);
+  if (name === "splash") setTimeout(() => location.replace(file("sign_in")), 800);
+
+  // Developer credit.
+  if (["splash", "sign_in", "more", "settings"].includes(name)) {
+    const credit = document.createElement("p");
+    credit.textContent = "Developed by Shuvro Deb";
+    credit.style.cssText = "text-align:center;font:600 13px system-ui;opacity:.75;padding:16px 0;width:100%";
+    if (name === "splash") credit.style.cssText += ";position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);z-index:60;color:" + (theme === "light" ? "#08102b" : "#e8eeff");
+    (document.querySelector("main") || document.body).append(credit);
+  }
+
+  // Skeleton placeholders, shown until app.js has the real data (see app.css).
+  const shapes = {
+    home: ["hero", "row", "card", "card", "line", "line"],
+    history: ["title", "bar", "row", "line", "line", "line", "line"],
+    reports: ["title", "bar", "hero", "card", "card"],
+    more: ["title", "bar", "line", "line", "line", "line", "line", "line"]
+  }[name];
+  if (shapes && !document.documentElement.classList.contains("sdx-ready")) {
+    const skeleton = document.createElement("div");
+    skeleton.id = "sdx-skel";
+    skeleton.setAttribute("aria-hidden", "true");
+    skeleton.innerHTML = ["head", ...shapes].map(kind => `<div class="sk-${kind}">${kind === "row" ? "<i></i><i></i><i></i>" : ""}</div>`).join("");
+    document.documentElement.append(skeleton);
+  }
 
   // First match wins. Patterns are tested against the visible text and icon names of what was tapped.
   const routes = [
