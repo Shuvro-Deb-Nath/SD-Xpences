@@ -870,14 +870,7 @@ function renderPlanning() {
   $('section[aria-label="Budget and safe to spend"] article').innerHTML = budgets.monthly
     ? between("Safe to spend per day", taka(Math.max(0, Math.floor(left / daysLeft)))) + bar(spent.exp, budgets.monthly) + between(`Spent ${taka(spent.exp)} / ${taka(budgets.monthly)}`, `${taka(left)} left`)
     : "<span>Set a monthly budget in More → Budgets to see your safe daily spending.</span>";
-  const trend = $$('section[aria-label="Spending analytics"] > article')[1];
-  const days = [6, 5, 4, 3, 2, 1, 0].map(n => {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n), key = d.toLocaleDateString("en-CA");
-    return { day: d.getDate(), v: totals(key).exp };
-  });
-  const peak = Math.max(1, ...days.map(d => d.v));
-  trend.style.display = "";
-  trend.innerHTML = between("Daily spending", "Last 7 days") + `<div style="display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:12px">${days.map(d => `<div title="${taka(d.v)}" style="flex:1;text-align:center;font-size:12px"><div style="height:${d.v / peak * 90}px;min-height:3px;border-radius:8px;background:linear-gradient(#00d4ff,#2563ff)"></div>${d.day}</div>`).join("")}</div>`;
+  renderDaily();
   const last = new Date(now.getFullYear(), now.getMonth() - 1, 1), before = totals(last.toLocaleDateString("en-CA").slice(0, 7)).exp;
   const top = Object.entries(spent.cats).sort((a, b) => b[1] - a[1])[0];
   const insights = $('section[aria-label="Monthly insights"]');
@@ -1250,4 +1243,70 @@ function chooseFee() {
     } else { pick.wallet = "bKash"; markWallet(); }
   }
   updateFee();
+}
+
+// ---- Daily spending on Home: a day, a week (Saturday to Friday) or a month ----
+const daily = JSON.parse(sessionStorage.sdxDaily || "null") || { mode: "week", date: "", pick: "" };
+const isoDay = d => d.toLocaleDateString("en-CA");
+function showDaily(changes) {
+  Object.assign(daily, changes);
+  sessionStorage.sdxDaily = JSON.stringify(daily);
+  renderDaily();
+}
+function moveDaily(step) {
+  const d = new Date((daily.date || isoDay(new Date())) + "T00:00");
+  if (daily.mode === "month") d.setMonth(d.getMonth() + step, 1);
+  else d.setDate(d.getDate() + step * (daily.mode === "week" ? 7 : 1));
+  showDaily({ date: isoDay(d), pick: "" });
+}
+function renderDaily() {
+  const card = $$('section[aria-label="Spending analytics"] > article')[1];
+  if (!card.dataset.daily) {
+    card.dataset.daily = "1";
+    card.addEventListener("click", ev => {
+      const move = ev.target.closest("[data-step]"), bar = ev.target.closest("[data-date]"), item = ev.target.closest("li[data-id]");
+      if (move) moveDaily(Number(move.dataset.step));
+      else if (bar) showDaily({ pick: bar.dataset.date });
+      else if (item) { sessionStorage.setItem("sdxId", item.dataset.id); go("transaction_details"); }
+    });
+    card.addEventListener("change", ev => showDaily({ [ev.target.dataset.key]: ev.target.value, pick: "" }));
+  }
+  const today = isoDay(new Date()), base = new Date((daily.date || today) + "T00:00");
+  let first = new Date(base), count = 1;
+  if (daily.mode === "week") { first.setDate(base.getDate() - (base.getDay() + 1) % 7); count = 7; }
+  if (daily.mode === "month") { first = new Date(base.getFullYear(), base.getMonth(), 1); count = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate(); }
+  const days = Array.from({ length: count }, (_, i) => {
+    const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i), key = isoDay(d);
+    return { d, key, v: totals(key).exp };
+  });
+  const total = sum(days.map(x => x.v)), peak = Math.max(1, ...days.map(x => x.v)), top = days.find(x => x.v === peak);
+  // Average over the days that have happened, not the ones still to come.
+  const passed = days.filter(x => x.key <= today).length || 1;
+  const chosen = days.some(x => x.key === daily.pick) ? daily.pick : count === 1 ? days[0].key : days.some(x => x.key === today) ? today : (top || days[0]).key;
+  const title = count === 1 ? dmy(first) : count === 7 ? `${dmy(first)} – ${dmy(days[6].d)}` : first.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const short = n => "৳" + (n >= 10000 ? +(n / 1000).toFixed(1) + "k" : Math.round(n));
+  const look = "background:#111a33;color:#fff;border:1px solid #2b4bb8;border-radius:12px;padding:8px 10px;min-width:0";
+  const items = entries.filter(e => e.date.startsWith(chosen) && (e.type === "expense" || e.fee > 0)).sort((a, b) => a.date.localeCompare(b.date));
+  const scrolled = $("#sdx-bars", card)?.scrollLeft || 0;
+  card.innerHTML = `<b>Daily spending</b>
+    <div style="display:flex;gap:8px;margin:10px 0">
+      <select data-key="mode" aria-label="View" style="${look};flex:1">${[["day", "Day"], ["week", "Week"], ["month", "Month"]].map(([v, t]) => `<option value="${v}" ${daily.mode === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <input data-key="date" type="date" aria-label="Go to date" value="${isoDay(base)}" style="${look};flex:1.4"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <button type="button" data-step="-1" aria-label="Previous" style="${look};padding:6px 14px">‹</button>
+      <span style="text-align:center;font-weight:700">${title}</span>
+      <button type="button" data-step="1" aria-label="Next" style="${look};padding:6px 14px">›</button></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin:12px 0;font-size:13px">
+      <span>Total<br><b>${taka(total)}</b></span>${count > 1 ? `<span>Average a day<br><b>${taka(Math.round(total / passed))}</b></span><span>Highest<br><b>${total ? `${taka(peak)} · ${top.d.getDate()}` : "–"}</b></span>` : ""}</div>
+    ${count > 1 ? `<div id="sdx-bars" style="display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding-bottom:4px">${days.map(x => `<button type="button" data-date="${x.key}" style="flex:1 0 ${count === 7 ? "0" : "34px"};display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:140px;border-radius:10px;font-size:10px;background:${x.key === chosen ? "rgba(0,212,255,.16)" : "transparent"}">
+      <span>${x.v ? short(x.v) : ""}</span><span style="width:70%;height:${x.v / peak * 80}px;min-height:3px;border-radius:6px;background:linear-gradient(#00d4ff,#2563ff)"></span>
+      <span>${count === 7 ? x.d.toLocaleDateString("en-US", { weekday: "short" }) : ""}<br><b>${x.d.getDate()}</b></span></button>`).join("")}</div>` : ""}
+    <p style="margin-top:10px;font-weight:700">${dmy(chosen + "T00:00")}: ${taka(totals(chosen).exp)}</p>
+    <ul>${items.map(row).join("") || "<li style=\"opacity:.7\">Nothing spent on this day</li>"}</ul>`;
+  // In month view, keep the chosen day in sight.
+  const bars = $("#sdx-bars", card);
+  if (bars) {
+    const bar = $(`[data-date="${chosen}"]`, bars);
+    bars.scrollLeft = scrolled || bar.offsetLeft - bars.offsetLeft - bars.clientWidth / 2;
+  }
 }
