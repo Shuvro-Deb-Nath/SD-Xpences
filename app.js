@@ -85,11 +85,49 @@ function renderHistory() {
   $("#sdx-clear").hidden = !f;
 }
 
+// Which period the Category Breakdown shows. Remembered while the app stays open.
+const range = JSON.parse(sessionStorage.sdxRange || "null") || { mode: "month", month: "", from: "", to: "" };
+function rangeDates() {
+  const now = new Date(), iso = d => d.toLocaleDateString("en-CA");
+  if (range.mode === "week") return [iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6)), iso(now)];
+  if (range.mode === "all") return ["", "9999-12-31"];
+  if (range.mode === "custom") return [range.from, range.to || "9999-12-31"];
+  const m = range.month || month();
+  return [`${m}-01`, `${m}-31`];
+}
+function rangeLabel(from, to) {
+  if (range.mode === "all") return "All time";
+  if (range.mode === "week") return "Last 7 days";
+  if (range.mode === "custom") return range.from || range.to ? `${range.from ? dmy(from + "T00:00") : "Start"} – ${range.to ? dmy(to + "T00:00") : "today"}` : "Pick dates";
+  if (!range.month || range.month === month()) return monthSoFar();
+  return new Date(from + "T00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
+function addRangeControls(card) {
+  const look = "background:#111a33;color:#fff;border:1px solid #2b4bb8;border-radius:12px;padding:8px 10px;min-width:0;flex:1 1 140px";
+  card.firstElementChild.insertAdjacentHTML("afterend", `<div id="sdx-range" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
+    <select data-key="mode" aria-label="Period" style="${look};flex-basis:100%"><option value="week">Weekly</option><option value="month">Monthly</option><option value="all">Lifetime</option><option value="custom">Custom dates</option></select>
+    <input data-key="month" type="month" aria-label="Month" style="${look}">
+    <input data-key="from" type="date" aria-label="From date" style="${look}">
+    <input data-key="to" type="date" aria-label="To date" style="${look}"></div>`);
+  $("#sdx-range").addEventListener("change", ev => {
+    range[ev.target.dataset.key] = ev.target.value;
+    sessionStorage.sdxRange = JSON.stringify(range);
+    renderChart();
+  });
+}
+
 function renderChart() {
   const spent = {};
-  for (const e of entries.filter(e => e.type === "expense" && e.date.startsWith(month()))) spent[e.category] = (spent[e.category] || 0) + e.amount;
+  const [from, to] = rangeDates();
+  for (const e of entries.filter(e => e.type === "expense" && e.date.slice(0, 10) >= from && e.date.slice(0, 10) <= to)) spent[e.category] = (spent[e.category] || 0) + e.amount;
   const total = Object.values(spent).reduce((a, b) => a + b, 0);
   const card = $('svg[aria-label^="Spending donut"], svg[data-donut]').closest("article");
+  if (!$("#sdx-range")) addRangeControls(card);
+  for (const field of $$("#sdx-range [data-key]")) {
+    const key = field.dataset.key;
+    field.value = key === "month" ? range.month || month() : range[key];
+    field.style.display = key === "mode" || (key === "month" ? range.mode === "month" : range.mode === "custom") ? "" : "none";
+  }
   const svg = $("svg", card), legend = svg.parentElement.nextElementSibling;
   svg.dataset.donut = "1"; svg.setAttribute("aria-label", "Spending by category");
   let at = 0;
@@ -98,8 +136,8 @@ function renderChart() {
     at += len; return arc;
   }).join("");
   token("mono-md", svg.parentElement).textContent = taka(total);
-  token("label-sm", card).textContent = monthSoFar();
-  legend.innerHTML = Object.entries(spent).map(([c, v]) => `<div style="display:flex;justify-content:space-between"><span style="color:${colorOf(c)}">● ${c}</span><span>${taka(v)}</span></div>`).join("") || "<div>No spending yet</div>";
+  token("label-sm", card).textContent = rangeLabel(from, to);
+  legend.innerHTML = Object.entries(spent).map(([c, v]) => `<div style="display:flex;justify-content:space-between"><span style="color:${colorOf(c)}">● ${c}</span><span>${taka(v)}</span></div>`).join("") || "<div>No spending in this period</div>";
 }
 
 // Outlines whichever wallet is selected.
@@ -212,11 +250,77 @@ function fillForm() {
   tags = [...(e.tags || [])]; renderTags();
 }
 
-let period = "month";
+// Which period Reports shows. Remembered while the app stays open.
+const rep = JSON.parse(sessionStorage.sdxReport || "null") || { mode: "month", month: "", year: "", from: "", to: "" };
+function showPeriod(changes) {
+  Object.assign(rep, changes);
+  sessionStorage.sdxReport = JSON.stringify(rep);
+  renderReports();
+}
+function reportDates() {
+  if (rep.mode === "year") { const y = rep.year || month().slice(0, 4); return [`${y}-01-01`, `${y}-12-31`]; }
+  if (rep.mode === "custom") return [rep.from, rep.to || "9999-12-31"];
+  const m = rep.month || month();
+  return [`${m}-01`, `${m}-31`];
+}
+function reportTitle(from, to) {
+  if (rep.mode === "custom") return rep.from || rep.to ? `${rep.from ? dmy(from + "T00:00") : "Start"} – ${rep.to ? dmy(to + "T00:00") : "today"}` : "Pick your dates";
+  if (rep.mode === "year") return !rep.year || rep.year === month().slice(0, 4) ? `1 January – ${dmy(new Date())}` : rep.year;
+  if (!rep.month || rep.month === month()) return monthSoFar();
+  return new Date(from + "T00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+}
 
-function totals(prefix) {
+// The drop-down and date boxes above the report.
+function reportControls() {
+  if (!$("#sdx-period")) {
+    const look = "background:#111a33;color:#fff;border:1px solid #2b4bb8;border-radius:12px;padding:10px;min-width:0;flex:1 1 140px";
+    const html = `<div id="sdx-period" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+      <select data-key="mode" aria-label="Period" style="${look};flex-basis:100%"><option value="month">Monthly</option><option value="year">Yearly</option><option value="custom">Custom dates</option></select>
+      <input data-key="month" type="month" aria-label="Month" style="${look}">
+      <select data-key="year" aria-label="Year" style="${look}"></select>
+      <input data-key="from" type="date" aria-label="From date" style="${look}">
+      <input data-key="to" type="date" aria-label="To date" style="${look}">
+      <small style="flex-basis:100%;opacity:.7">Tap a month in the chart to see its details.</small></div>`;
+    if (name === "reports") {
+      $('section[aria-label="Income versus expense"]').insertAdjacentHTML("beforebegin", html);
+      $("#tab-monthly").parentElement.style.display = "none";
+    } else $("main > header").insertAdjacentHTML("afterend", html);
+    $("#sdx-period").addEventListener("change", ev => showPeriod({ [ev.target.dataset.key]: ev.target.value }));
+  }
+  const years = [...new Set([month().slice(0, 4), ...entries.map(e => e.date.slice(0, 4))])].sort().reverse();
+  $('#sdx-period [data-key="year"]').replaceChildren(...years.map(y => new Option(y, y)));
+  for (const field of $$("#sdx-period [data-key]")) {
+    const key = field.dataset.key;
+    field.value = key === "month" ? rep.month || month() : key === "year" ? rep.year || years[0] : rep[key];
+    field.style.display = key === "mode" || (key === "from" || key === "to" ? rep.mode === "custom" : rep.mode === key) ? "" : "none";
+  }
+}
+
+// Every income and expense in the chosen period. Tap a group to open it, and an entry for full details.
+function reportDetails(list, t, title) {
+  if (!$("#sdx-detail")) {
+    $("main").insertAdjacentHTML("beforeend", '<div id="sdx-detail" style="margin:18px 0 110px"></div>');
+    $("#sdx-detail").addEventListener("click", ev => {
+      const item = ev.target.closest("li[data-id]");
+      if (item) { sessionStorage.setItem("sdxId", item.dataset.id); go("transaction_details"); }
+    });
+  }
+  const newest = [...list].sort((a, b) => b.date.localeCompare(a.date));
+  const opened = new Set($$("#sdx-detail details[open]").map(d => d.dataset.group));
+  const group = (key, heading, total, items) => `<details data-group="${esc(key)}" ${opened.has(key) ? "open" : ""} style="margin:10px 0;padding:14px;border-radius:18px;border:1px solid rgba(96,130,255,.35);background:rgba(80,110,220,.1)"><summary style="cursor:pointer;font-weight:700">${heading} <span style="float:right">${taka(total)}</span></summary><ul>${items.map(row).join("")}</ul></details>`;
+  const spending = Object.entries(t.cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => {
+    const items = newest.filter(e => (c === "Fees" ? e.fee > 0 : e.type === "expense" && e.category === c));
+    return group(c, `<span style="color:${colorOf(c)}">●</span> ${esc(c)} <small style="opacity:.7">(${items.length})</small>`, v, items);
+  }).join("");
+  const income = newest.filter(e => e.type === "income");
+  $("#sdx-detail").innerHTML = `<h2 style="font-size:20px;font-weight:700">Details: ${title}</h2>`
+    + `<h3 style="margin-top:14px;color:#10b981;font-weight:700">Income ${taka(t.inc)}</h3>${income.length ? group("income", `${income.length} income entries`, t.inc, income) : "<p>No income in this period</p>"}`
+    + `<h3 style="margin-top:14px;color:#f43f5e;font-weight:700">Expense ${taka(t.exp)}</h3>${spending || "<p>No expense in this period</p>"}`;
+}
+
+function totals(prefix, list = entries.filter(e => e.date.startsWith(prefix))) {
   const t = { inc: 0, exp: 0, incCount: 0, expCount: 0, cats: {}, byWallet: {} };
-  for (const e of entries.filter(e => e.date.startsWith(prefix))) {
+  for (const e of list) {
     if (e.type === "income") { t.inc += e.amount; t.incCount++; }
     for (const [cat, v] of [[e.type === "expense" ? e.category : null, e.amount], ["Fees", e.fee]]) {
       if (!cat || !v) continue;
@@ -229,18 +333,27 @@ function totals(prefix) {
 }
 
 function renderReports() {
-  const now = new Date(), prefix = period === "month" ? month() : month().slice(0, 4);
-  const title = period === "month" ? monthSoFar() : `1 January – ${dmy(now)}`;
-  const t = totals(prefix), net = t.inc - t.exp;
+  reportControls();
+  const now = new Date();
+  const [from, to] = reportDates();
+  const title = reportTitle(from, to);
+  const list = entries.filter(e => e.date.slice(0, 10) >= from && e.date.slice(0, 10) <= to);
+  const t = totals("", list), net = t.inc - t.exp;
+  reportDetails(list, t, title);
   const rate = t.inc ? `${(net / t.inc * 100).toFixed(1)}% saved` : "No income yet";
   const share = (v, all) => all ? Math.round(v / all * 100) : 0;
   const color = colorOf;
   const catRows = Object.entries(t.cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between"><span style="color:${color(c)}">● ${c}</span><span>${taka(v)} · ${share(v, t.exp)}%</span></div><div style="height:7px;border-radius:9px;background:rgba(127,127,127,.2)"><div style="height:100%;border-radius:9px;width:${share(v, t.exp)}%;background:${color(c)}"></div></div></div>`).join("") || "<p>No spending yet</p>";
+  // The chart ends at this month, or at the chosen period if that is further back.
+  let last = new Date(now.getFullYear(), now.getMonth(), 1);
+  const end = new Date((to < "9999" ? to.slice(0, 7) : month()) + "-01T00:00");
+  if (end < new Date(now.getFullYear(), now.getMonth() - 5, 1)) last = end;
   const months = [5, 4, 3, 2, 1, 0].map(back => {
-    const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
-    return { name: d.toLocaleDateString("en-US", { month: "short" }), ...totals(d.toLocaleDateString("en-CA").slice(0, 7)) };
+    const d = new Date(last.getFullYear(), last.getMonth() - back, 1);
+    return { key: d.toLocaleDateString("en-CA").slice(0, 7), name: d.toLocaleDateString("en-US", { month: "short" }), ...totals(d.toLocaleDateString("en-CA").slice(0, 7)) };
   });
   const peak = Math.max(1, ...months.flatMap(m => [m.inc, m.exp]));
+  chartMonths = months.map(m => m.key);
 
   if (name === "reports") {
     $("#report-period-label").textContent = title;
@@ -293,10 +406,27 @@ function renderReports() {
 }
 
 const onReports = ["reports", "desktop_reports"].includes(name);
+let chartMonths = [];
+function openMonth(i) {
+  if (!chartMonths[i]) return;
+  showPeriod({ mode: "month", month: chartMonths[i] });
+  $("#sdx-detail").scrollIntoView({ behavior: "smooth" });
+}
+// Tapping a bar, or the month name under it, opens that month.
 window.addEventListener("click", ev => {
-  const tab = ev.target.closest("#tab-monthly, #tab-yearly");
-  if (tab) { period = tab.id === "tab-yearly" ? "year" : "month"; renderReports(); }
+  if (!onReports) return;
+  if (name === "reports") {
+    const svg = $('section[aria-label="Income versus expense"] svg'), labels = svg.nextElementSibling;
+    if (svg.contains(ev.target) || labels.contains(ev.target)) {
+      const box = svg.getBoundingClientRect();
+      openMonth(Math.floor((ev.clientX - box.left) / box.width * 6));
+    }
+  } else {
+    const columns = [...$$("main > div > section")[1].children[1].children];
+    openMonth(columns.findIndex(c => c.contains(ev.target)));
+  }
 });
+
 
 const putCategories = list => save(F.setDoc(ref("meta", "categories"), { list }));
 
